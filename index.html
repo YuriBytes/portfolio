@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>YURI</title>
+<style>
+
+    .avatar-cell { border-right: 1px solid #808080; overflow: hidden; }
+  
+  .profile-img {
+    width: 100%;
+    height: 190px;
+    object-fit: cover;
+    display: block;
+    filter: grayscale(100%);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: #c0c0c0;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    min-height: 100vh;
+    padding: 40px 20px;
+    font-family: 'Courier New', Courier, monospace;
+  }
+
+  /* ── Window Chrome ── */
+  .window {
+    width: 640px;
+    border: 2px solid;
+    border-color: #ffffff #808080 #808080 #ffffff;
+    box-shadow: 2px 2px 0 #000;
+    background: #c0c0c0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .title-bar {
+    background: #000080;
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: bold;
+    padding: 4px 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    user-select: none;
+  }
+
+  .title-bar-buttons { display: flex; gap: 2px; }
+
+  .win-btn {
+    width: 18px;
+    height: 16px;
+    background: #c0c0c0;
+    border: 1px solid;
+    border-color: #ffffff #808080 #808080 #ffffff;
+    font-size: 11px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #000;
+  }
+  .win-btn:active { border-color: #808080 #ffffff #ffffff #808080; }
+
+  /* ── Menu Bar ── */
+  .menu-bar {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    border-bottom: 2px solid;
+    border-color: #808080 #ffffff #ffffff #808080;
+  }
+
+  .menu-cell {
+    padding: 4px 10px;
+    font-size: 12px;
+    border-right: 1px solid #808080;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    background: #c0c0c0;
+  }
+  .menu-cell:last-child { border-right: none; justify-content: flex-end; }
+
+  .menu-cell a {
+    color: #000080;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+  .menu-cell a.disabled {
+    color: #808080;
+    text-decoration: none;
+    cursor: default;
+  }
+
+  /* ── URL Bar ── */
+  .url-bar {
+    display: grid;
+    grid-template-columns: 160px 1fr;
+    border-bottom: 2px solid;
+    border-color: #808080 #ffffff #ffffff #808080;
+  }
+
+  .url-label {
+    padding: 5px 10px;
+    font-size: 12px;
+    border-right: 1px solid #808080;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .url-input {
+    padding: 4px 8px;
+    font-size: 12px;
+    font-family: 'Courier New', Courier, monospace;
+    background: #ffffff;
+    border: inset 2px #808080;
+    outline: none;
+    color: #000;
+    width: 100%;
+  }
+
+  /* ── Main Content Area ── */
+  .content-area { min-height: 350px; }
+  .page-content { display: none; }
+  .page-content.active { display: block; }
+
+  /* ── Profile Row (Page 1) ── */
+  .profile-row {
+    display: grid;
+    grid-template-columns: 180px 1fr 1fr;
+    border-bottom: 2px solid;
+    border-color: #808080 #ffffff #ffffff #808080;
+  }
+
+  .avatar-cell { border-right: 1px solid #808080; overflow: hidden; }
+  
+  .info-cell {
+    padding: 12px 14px;
+    border-right: 1px solid #808080;
+  }
+
+  .user-header { display: flex; align-items: center; gap: 6px; margin-bottom: 10px; }
+  .user-icon { width: 20px; height: 20px; }
+  .username { 
+    font-size: 14px; 
+    font-weight: bold; 
+    color: #000; 
+    text-decoration: none; 
+  }
+
+  .handle { 
+    color: #000080; 
+    text-decoration: underline; 
+  }
+
+  .profile-fields { font-size: 11px; line-height: 1.8; margin-bottom: 12px; }
+  .profile-fields strong { color: #000080; }
+
+  .follow-btn {
+    width: 100%; padding: 6px; background: #c0c0c0;
+    border: 2px solid; border-color: #ffffff #808080 #808080 #ffffff;
+    font-family: 'Courier New', Courier, monospace; font-size: 13px; font-weight: bold;
+    cursor: pointer; text-align: center;
+  }
+  .follow-btn:active { border-color: #808080 #ffffff #ffffff #808080; }
+
+  .likes-cell { padding: 14px 16px; font-size: 13px; line-height: 1.6; }
+  .like-header, .dislike-header { font-weight: bold; font-size: 13px; margin-bottom: 2px; }
+  .like-text { margin-bottom: 14px; }
+
+  /* ── Grids & Lists ── */
+  .two-col-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    border-bottom: 2px solid;
+    border-color: #808080 #ffffff #ffffff #808080;
+  }
+
+  .two-col-cell { padding: 10px 14px; border-right: 1px solid #808080; min-height: 90px; }
+  .two-col-cell:last-child { border-right: none; }
+
+  .section-title {
+    font-size: 13px; font-weight: bold; margin-bottom: 6px;
+    border-bottom: 1px solid #808080; padding-bottom: 2px;
+  }
+
+  .dot-list { list-style: none; padding: 0; margin-top: 4px; }
+  .dot-list li { font-size: 13px; padding: 2px 0; }
+  .dot-list li::before { content: "· "; font-weight: bold; color: #000080;}
+
+  /* ── Three Columns ── */
+  .three-col-row { display: grid; grid-template-columns: 1fr 1fr 1fr; }
+  .three-col-cell { padding: 10px 14px; border-right: 1px solid #808080; min-height: 100px; }
+  .three-col-cell:last-child { border-right: none; }
+  .col-title { font-size: 13px; font-weight: bold; color: #000080; text-decoration: underline; display: block; margin-bottom: 6px; }
+
+  /* ── Generic Page Formatting (Pages 2 & 3) ── */
+  .page-padding { padding: 20px; }
+  .entry { margin-bottom: 15px; }
+  .entry-title { font-weight: bold; color: #000080; font-size: 14px; }
+  .entry-desc { font-size: 12px; margin-top: 4px; line-height: 1.4; }
+
+  /* ── Now Playing (Persistent Footer) ── */
+  .now-playing {
+    padding: 8px 12px; font-size: 12px;
+    border-top: 2px solid; border-color: #808080 #ffffff #ffffff #808080;
+    background: #c0c0c0; display: flex; align-items: center; gap: 8px;
+  }
+  .play-icon {
+    width: 20px; height: 20px; background: #000080; color: #fff;
+    text-align: center; line-height: 20px; font-size: 10px; cursor: pointer;
+    border: 1px solid #fff; user-select: none;
+  }
+  .play-icon:active { background: #000; }
+  .lyric-box {
+    flex-grow: 1; background: #000; color: #00ff00; padding: 4px 8px;
+    font-size: 11px; white-space: nowrap; overflow: hidden; border: inset 2px #808080;
+  }
+
+</style>
+</head>
+<body>
+
+<audio id="audio-player" src="music/creep.mp3"></audio>
+
+<div class="window">
+
+  <div class="title-bar">
+    <span>Microsoft Internet Explorer</span>
+    <div class="title-bar-buttons">
+      <div class="win-btn">_</div>
+      <div class="win-btn">□</div>
+      <div class="win-btn">✕</div>
+    </div>
+  </div>
+
+  <div class="menu-bar">
+    <div class="menu-cell">
+      <a href="#">Edit</a>&nbsp;|&nbsp;<a href="#">Delete</a>
+    </div>
+    <div class="menu-cell" style="justify-content: center;">
+      <svg width="14" height="14" viewBox="0 0 14 14" fill="none" style="transform:rotate(-10deg)">
+        <path d="M1 2a1 1 0 011-1h8l2 2v9a1 1 0 01-1 1H2a1 1 0 01-1-1V2z" fill="#000080"/>
+        <rect x="3" y="7" width="8" height="5" fill="#fff"/>
+        <rect x="4" y="1" width="4" height="3" fill="#aaa"/>
+      </svg>
+      <a href="#">archive</a>
+    </div>
+    <div class="menu-cell">
+      <a id="btn-back" class="disabled">&lt; back</a>&nbsp;|&nbsp;<a id="btn-next">next &gt;</a>
+    </div>
+  </div>
+
+  <div class="url-bar">
+    <div class="url-label">
+      Address&nbsp;
+    </div>
+    <input id="url-input" class="url-input" type="text" value="https://YuriBytes.com/profile" readonly>
+  </div>
+
+  <div class="content-area">
+    
+    <div id="page1" class="page-content active">
+      <div class="profile-row">
+        <div class="avatar-cell">
+          <img class="profile-img" src="images/profile.png" alt="Yuri Profile Photo">
+        </div>
+        <div class="info-cell">
+          <div class="user-header">
+            <svg class="user-icon" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="10" cy="7" r="4" fill="#000080"/>
+              <path d="M2 18c0-4 3.6-7 8-7s8 3 8 7" fill="#000080"/>
+            </svg>
+            <span class="username">YURI <span class="handle">@eurilaya</span></span>
+          </div>
+          <div class="profile-fields">
+            <div><strong>OCCUPATION:</strong> Student</div>
+            <div><strong>LOC:</strong> Baguio, PH</div>
+            <div><strong>OS:</strong> Win, MacOS</div>
+          </div>
+          <button class="follow-btn">CONNECT</button>
+        </div>
+        <div class="likes-cell">
+          <div class="like-header">LIKES :D</div>
+          <div class="like-text">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nullam malesuada erat ut turpis.</div>
+          <div class="dislike-header">DISLIKES :(</div>
+          <div class="dislike-text">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nullam malesuada erat ut turpis.</div>
+        </div>
+      </div>
+      <div class="two-col-row">
+        <div class="two-col-cell">
+           <div class="section-title">LOREM IPSUM</div>
+          <ul class="dot-list">
+            <li>Lorem ipsum</li>
+            <li>Lorem ipsum</li>
+            <li>Lorem ipsum</li>
+          </ul>
+        </div>
+        <div class="two-col-cell">
+          <div class="section-title">LOREM IPSUM</div>
+          <ul class="dot-list">
+            <li>Lorem ipsum</li>
+            <li>Lorem ipsum</li>
+            <li>Lorem ipsum</li>
+          </ul>
+        </div>
+      </div>
+      <div class="three-col-row">
+        <div class="three-col-cell">
+          <span class="col-title">TECHSTACK</span>
+          <ul class="dot-list">
+            <li>Java</li>
+            <li>Python</li>
+            <li>HTML/CSS/JS</li>
+          </ul>
+        </div>
+        <div class="three-col-cell">
+          <span class="col-title">LOREM IPSUM</span>
+          <ul class="dot-list">
+            <li>Lorem ipsum</li>
+            <li>Lorem ipsum</li>
+            <li>Lorem ipsum</li>
+          </ul>
+        </div>
+        <div class="three-col-cell">
+          <span class="col-title">LOREM IPSUM</span>
+          <ul class="dot-list">
+            <li>Lorem ipsum</li>
+            <li>Lorem ipsum</li>
+            <li>Lorem ipsum</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div id="page2" class="page-content">
+      <div class="page-padding">
+        <h2 class="section-title" style="font-size:16px; margin-bottom: 15px;">PROJECTS</h2>
+        
+        <div class="entry">
+          <div class="entry-title">[01] Lorem Ipsum</div>
+          <div class="entry-desc">
+            Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nullam malesuada erat ut turpis. Suspendisse urna nibh viverra non semper suscipit posuere a pede. Donec nec justo eget felis facilisis fermentum. Aliquam porttitor mauris sit amet orci.
+          </div>
+        </div>
+
+        <div class="entry">
+          <div class="entry-title">[02] Lorem Ipsum</div>
+          <div class="entry-desc">
+            Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nullam malesuada erat ut turpis. Suspendisse urna nibh viverra non semper suscipit posuere a pede. Donec nec justo eget felis facilisis fermentum. Aliquam porttitor mauris sit amet orci.
+          </div>
+        </div>
+
+        <div class="entry">
+          <div class="entry-title">[03] Lorem Ipsum</div>
+          <div class="entry-desc">
+            Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nullam malesuada erat ut turpis. Suspendisse urna nibh viverra non semper suscipit posuere a pede. Donec nec justo eget felis facilisis fermentum. Aliquam porttitor mauris sit amet orci.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="page3" class="page-content">
+      <div class="page-padding">
+        <h2 class="section-title" style="font-size:16px; margin-bottom: 15px;">RESEARCH</h2>
+        
+        <div class="entry">
+          <div class="entry-title">Lorem Ipsum</div>
+          <div class="entry-desc">
+            Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nullam malesuada erat ut turpis. Suspendisse urna nibh viverra non semper suscipit posuere a pede. Donec nec justo eget felis facilisis fermentum. Aliquam porttitor mauris sit amet orci.
+          </div>
+        </div>
+
+        <div class="entry">
+          <div class="entry-title">Lorem Ipsum</div>
+          <div class="entry-desc">
+            Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nullam malesuada erat ut turpis. Suspendisse urna nibh viverra non semper suscipit posuere a pede. Donec nec justo eget felis facilisis fermentum. Aliquam porttitor mauris sit amet orci.
+          </div>
+        </div>
+
+        <div class="entry">
+          <div class="entry-title">Lorem Ipsum</div>
+          <div class="entry-desc">
+            Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nullam malesuada erat ut turpis. Suspendisse urna nibh viverra non semper suscipit posuere a pede. Donec nec justo eget felis facilisis fermentum. Aliquam porttitor mauris sit amet orci.
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="now-playing">
+    <div id="play-btn" class="play-icon">▶</div>
+    <div style="font-weight:bold; white-space:nowrap;">RADIOHEAD - CREEP</div>
+    <div id="lyric-box" class="lyric-box">[ READY ]</div>
+  </div>
+
+</div>
+
+<script>
+  // --- Pagination Logic ---
+  let currentPage = 1;
+  const totalPages = 3;
+  const pageUrls = [
+    "https://YuriBytes.com/profile",
+    "https://YuriBytes.com/projects",
+    "https://YuriBytes.com/research"
+  ];
+
+  const btnNext = document.getElementById('btn-next');
+  const btnBack = document.getElementById('btn-back');
+  const urlInput = document.getElementById('url-input');
+
+  function updatePages() {
+    // Hide all, show active
+    document.querySelectorAll('.page-content').forEach(p => p.classList.remove('active'));
+    document.getElementById(`page${currentPage}`).classList.add('active');
+    
+    // Update URL
+    urlInput.value = pageUrls[currentPage - 1];
+
+    // Update button states
+    btnBack.classList.toggle('disabled', currentPage === 1);
+    btnNext.classList.toggle('disabled', currentPage === totalPages);
+  }
+
+  btnNext.onclick = (e) => {
+    e.preventDefault();
+    if(currentPage < totalPages) { currentPage++; updatePages(); }
+  };
+
+  btnBack.onclick = (e) => {
+    e.preventDefault();
+    if(currentPage > 1) { currentPage--; updatePages(); }
+  };
+
+  // --- Music & Lyric Tracker Logic ---
+  const playBtn = document.getElementById('play-btn');
+  const lyricBox = document.getElementById('lyric-box');
+  const audioPlayer = document.getElementById('audio-player');
+
+  const lyrics = [
+    { time: 0, text: "♪ (Guitar intro) ♪" },
+    { time: 19, text: "When you were here before..." },
+    { time: 23, text: "Couldn't look you in the eye..." },
+    { time: 29, text: "You're just like an angel..." },
+    { time: 34, text: "Your skin makes me cry..." },
+    { time: 39, text: "You float like a feather..." },
+    { time: 44, text: "In a beautiful world..." },
+    { time: 50, text: "I wish I was special..." },
+    { time: 55, text: "You're so f***ing special..." },
+    { time: 60, text: "But I'm a creep..." },
+    { time: 65, text: "I'm a weirdo..." },
+    { time: 70, text: "What the hell am I doing here?..." },
+    { time: 76, text: "I don't belong here..." },
+    { time: 81, text: "I don't care if it hurts..." },
+    { time: 88, text: "I wanna have control..." },
+    { time: 92, text: "I want a perfect body..." },
+    { time: 98, text: "I want a perfect soul..." },
+    { time: 103, text: "I want you to notice..." },
+    { time: 108, text: "When I'm not around..." },
+    { time: 113, text: "You're so f***ing special..." },
+    { time: 119, text: "I wish I was special..." },
+    { time: 123, text: "But I'm a creep..." },
+    { time: 128, text: "I'm a weirdo..." },
+    { time: 133, text: "What the hell am I doing here?..." },
+    { time: 139, text: "I don't belong here..." },
+    { time: 145, text: "She's running out again..." },
+    { time: 156, text: "She's running out..." },
+    { time: 161, text: "She run, run, run, run..." },
+    { time: 177, text: "Run..." },
+    { time: 186, text: "Whatever makes you happy..." },
+    { time: 192, text: "Whatever you want..." },
+    { time: 197, text: "You're so f***ing special..." },
+    { time: 222, text: "I wish I was special..." },
+    { time: 227, text: "But I'm a creep..." },
+    { time: 232, text: "I'm a weirdo..." },
+    { time: 237, text: "What the hell am I doing here?..." },
+    { time: 242, text: "I don't belong here..." },
+    { time: 248, text: "I don't belong here..." },
+    { time: 250, text: "♪ (Fade out) ♪" }
+  ];
+
+  // Handle Play/Pause clicks
+  playBtn.onclick = () => {
+    if (audioPlayer.paused) {
+      audioPlayer.play();
+      playBtn.innerText = "⏸";
+      lyricBox.style.color = "#00ff00"; // Active green
+    } else {
+      audioPlayer.pause();
+      playBtn.innerText = "▶";
+      lyricBox.style.color = "#008800"; // Dim green when paused
+      
+      // Add [ PAUSED ] text if it's not already there
+      if (!lyricBox.innerText.includes("[ PAUSED ]")) {
+        lyricBox.innerText = "[ PAUSED ] " + lyricBox.innerText;
+      }
+    }
+  };
+
+  // Tie lyric updates to the actual audio current time
+  audioPlayer.ontimeupdate = () => {
+    const currentTime = audioPlayer.currentTime;
+    
+    // Find the most recent lyric based on current time
+    const currentLyric = [...lyrics].reverse().find(l => currentTime >= l.time);
+    
+    if (currentLyric) {
+      // Only update the text if the audio is playing (so we don't overwrite the paused state)
+      if (!audioPlayer.paused) {
+        lyricBox.innerText = currentLyric.text;
+      }
+    }
+  };
+
+  // Reset when the song ends
+  audioPlayer.onended = () => {
+    playBtn.innerText = "▶";
+    lyricBox.innerText = "[ READY ]";
+    lyricBox.style.color = "#00ff00";
+  };
+</script>
+</body>
+</html>
